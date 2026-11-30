@@ -244,8 +244,9 @@ nav ul li a:hover {
 
 /* --- Footer --- */
 footer {
-    background-color: var(--footer-color);
+    background-color: #1f1f1f;
     padding: 30px 5% 15px 5%;
+    color: #fff;
 }
 
 .footer-grid {
@@ -263,7 +264,7 @@ footer {
 .footer-col h4 {
     margin-bottom: 20px;
     font-weight: 700;
-    color: var(--light-text);
+    color: var(--primary-green);
 }
 
 .footer-col ul {
@@ -276,21 +277,21 @@ footer {
 
 .footer-col ul li a {
     text-decoration: none;
-    color: var(--dark-text);
+    color: #fff;
     font-size: 0.9rem;
     transition: color 0.3s;
 }
 
 .footer-col ul li a:hover {
-    color: var(--dark-text);
+    color: var(--primary-green);
 }
 
 .copyright {
     text-align: center;
     margin-top: 30px;
     font-size: 0.8rem;
-    color: var(--dark-text);
-    border-top: 1px solid rgba(0,0,0,0.1);
+    color: #fff;
+    border-top: 1px solid rgba(255,255,255,0.1);
     padding-top: 20px;
 }
 
