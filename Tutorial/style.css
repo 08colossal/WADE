@@ -238,14 +238,14 @@ button {
   align-items: start;
 }
 
-.sidebar ul {
+.toc ul {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.sidebar li {
+.toc li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -258,19 +258,19 @@ button {
   transition: background .3s, color .3s, transform .2s;
 }
 
-.sidebar li svg {
+.toc li svg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
 }
 
-.sidebar li:hover {
+.toc li:hover {
   background: var(--surface);
   color: var(--text);
   transform: translateX(3px);
 }
 
-.sidebar li.active {
+.toc li.active {
   background: linear-gradient(135deg, rgba(108, 76, 224, .12), rgba(47, 207, 192, .12));
   color: var(--purple);
   font-weight: 700;
@@ -520,7 +520,7 @@ button {
     grid-template-areas: "side panel" "phones phones";
   }
 
-  .sidebar {
+  .toc {
     grid-area: side;
   }
 
@@ -566,7 +566,7 @@ button {
     grid-template-areas: "side" "panel" "phones";
   }
 
-  .sidebar ul {
+  .toc ul {
     flex-direction: row;
     overflow-x: auto;
     gap: 8px;
@@ -574,7 +574,7 @@ button {
     -webkit-overflow-scrolling: touch;
   }
 
-  .sidebar li {
+  .toc li {
     flex-shrink: 0;
     white-space: nowrap;
   }

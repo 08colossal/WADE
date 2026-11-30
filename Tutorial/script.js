@@ -108,8 +108,8 @@ if(window.VanillaTilt){
 window.addEventListener('DOMContentLoaded',()=>{
   gsap.set('[data-reveal]',{opacity:0,y:26});
   gsap.to('[data-reveal]',{opacity:1,y:0,duration:.8,stagger:.08,ease:'power3.out',delay:.1});
-  gsap.set('.sidebar li',{opacity:0,x:-16});
-  gsap.to('.sidebar li',{opacity:1,x:0,duration:.6,stagger:.06,delay:.5,ease:'power2.out'});
+  gsap.set('.toc li',{opacity:0,x:-16});
+  gsap.to('.toc li',{opacity:1,x:0,duration:.6,stagger:.06,delay:.5,ease:'power2.out'});
   gsap.set('.phone-wrap',{opacity:0,scale:.85});
   gsap.to('.phone-wrap',{opacity:1,scale:1,duration:.9,stagger:.15,delay:.4,ease:'back.out(1.6)'});
 });

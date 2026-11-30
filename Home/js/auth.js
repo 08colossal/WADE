@@ -81,9 +81,19 @@
 
     function applySessionUI(session) {
         const logged = !!session;
-        if (els.menuLogin) els.menuLogin.hidden = logged;
-        if (els.menuLogout) els.menuLogout.hidden = !logged;
-        if (els.sidebarLoginBtn) els.sidebarLoginBtn.textContent = logged ? 'Sair' : 'Entrar';
+        console.log('[Auth] applySessionUI:', { logged, session });
+        
+        if (els.menuLogin) {
+            els.menuLogin.hidden = logged;
+            console.log('[Auth] menuLogin.hidden =', logged);
+        }
+        if (els.menuLogout) {
+            els.menuLogout.hidden = !logged;
+            console.log('[Auth] menuLogout.hidden =', !logged);
+        }
+        if (els.sidebarLoginBtn) {
+            els.sidebarLoginBtn.textContent = logged ? 'Sair' : 'Entrar';
+        }
         if (els.hint) els.hint.hidden = logged;
         if (els.form) els.form.hidden = logged;
         if (els.ok) els.ok.hidden = !logged;
@@ -161,7 +171,7 @@
                 alert('Você não tem acesso a esta página');
                 return;
             }
-            window.location.href = 'associados/index.html';
+            window.location.href = '../representantes/representantes.html';
         });
     }
     if (els.loginClose) {

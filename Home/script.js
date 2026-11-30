@@ -13,19 +13,45 @@ if (HAS_GSAP && typeof window.DrawSVGPlugin !== 'undefined') {
 /* ============= SANITY CLIENT ============= */
 const SANITY_PROJECT_ID = 'ffzcsfow';
 const SANITY_DATASET = 'production';
-const sanityClient = (window.sanityClient || window.sanity?.createClient) ? (window.sanityClient || window.sanity.createClient({
-    projectId: SANITY_PROJECT_ID,
-    dataset: SANITY_DATASET,
-    useCdn: true,
-    apiVersion: '2024-01-01',
-})) : null;
+
+// Sanity UMD CDN script exposes `window.sanityClient` (constructor) or `window.sanity?.createClient`
+// Both scripts have defer, so sanityClient should be available when this runs
+let sanityClient = null;
+
+function initSanityClient() {
+    if (sanityClient) return sanityClient;
+    
+    // Check for UMD global (window.sanityClient) or namespace (window.sanity?.createClient)
+    const SanityConstructor = window.sanityClient || window.sanity?.createClient;
+    
+    if (SanityConstructor) {
+        sanityClient = new SanityConstructor({
+            projectId: SANITY_PROJECT_ID,
+            dataset: SANITY_DATASET,
+            useCdn: true,
+            apiVersion: '2024-01-01',
+        });
+        console.log('[Sanity] Client initialized: true');
+    } else {
+        console.warn('[Sanity] Client not available - Sanity CDN may have failed to load');
+    }
+    
+    return sanityClient;
+}
+
+// Initialize immediately
+initSanityClient();
 
 async function fetchCarouselItems() {
+    if (!sanityClient) {
+        initSanityClient();
+    }
     if (!sanityClient) return null;
     try {
         const items = await sanityClient.fetch(
             '*[_type == "carouselItem"] | order(order asc) { title, subtitle, description, image, order }'
         );
+        console.log('[Sanity] Carousel items:', items?.length || 0);
         return items;
     } catch (e) {
         console.warn('Sanity: erro ao buscar carrossel', e);
@@ -34,11 +60,15 @@ async function fetchCarouselItems() {
 }
 
 async function fetchHistoryItems() {
+    if (!sanityClient) {
+        initSanityClient();
+    }
     if (!sanityClient) return null;
     try {
         const items = await sanityClient.fetch(
             '*[_type == "historyItem"] | order(order asc) { date, title, text, image, order }'
         );
+        console.log('[Sanity] History items:', items?.length || 0);
         return items;
     } catch (e) {
         console.warn('Sanity: erro ao buscar história', e);
@@ -47,11 +77,15 @@ async function fetchHistoryItems() {
 }
 
 async function fetchFaqItems() {
+    if (!sanityClient) {
+        initSanityClient();
+    }
     if (!sanityClient) return null;
     try {
         const items = await sanityClient.fetch(
             '*[_type == "faqItem" && isVisible == true] | order(order asc) { question, answer, order }'
         );
+        console.log('[Sanity] FAQ items:', items?.length || 0);
         return items;
     } catch (e) {
         console.warn('Sanity: erro ao buscar FAQ', e);
@@ -110,6 +144,27 @@ const fallbackSlides = [
     { img: 'img/condicionador.png', alt: 'Condicionador Rescue Wade Brasil', title: 'RESCUE CONDICIONADOR', text: 'O Condicionador Rescue Wade Brasil sela as cutículas e potencializa a nutrição profunda dos fios. Cabelos com brilho, maciez e leveza desde a primeira aplicação.' }
 ];
 
+/* ===== CAROUSEL TITLES NAV ===== */
+function initCarouselTitlesNav() {
+    titles.forEach((title, index) => {
+        title.addEventListener('click', () => {
+            changeSlide(index);
+            restartAutoplay();
+        });
+    });
+}
+
+/* ===== AUTO PLAY ===== */
+function initAutoplay() {
+    function restartAutoplay() {
+        if (autoplay) clearInterval(autoplay);
+        autoplay = setInterval(() => {
+            changeSlide((currentSlide + 1) % slides.length);
+        }, 4000);
+    }
+    restartAutoplay();
+}
+
 /* Renderiza carrossel a partir dos slides (Sanity ou fallback) */
 function renderCarousel() {
     /* Atualiza títulos na barra superior */
@@ -140,6 +195,7 @@ function updateSlide(index) {
 
 /* Inicializa carrossel: busca no Sanity ou usa fallback */
 async function initCarousel() {
+    console.log('[Carousel] Iniciando...');
     const sanityItems = await fetchCarouselItems();
     if (sanityItems && sanityItems.length > 0) {
         slides = sanityItems.map(item => ({
@@ -150,18 +206,21 @@ async function initCarousel() {
             title: item.title,
             text: item.description || ''
         }));
+        console.log('[Carousel] Usando dados do Sanity:', slides.length);
     } else {
         slides = fallbackSlides;
+        console.log('[Carousel] Usando fallback:', slides.length);
     }
     renderCarousel();
     /* Inicializa autoplay 3D etc. */
     initCarousel3D();
     initCarouselTitlesNav();
     initAutoplay();
+    console.log('[Carousel] Inicializado com sucesso');
 }
 
 /* ============= CARROSSEL 3D (GSAP hover na imagem) — só desktop com mouse ============= */
-(function initCarousel3D() {
+function initCarousel3D() {
     if (!imgEl || typeof gsap === 'undefined') return;
     if (!CAN_HOVER) return;
 
@@ -204,7 +263,7 @@ async function initCarousel() {
     }
     imgEl.addEventListener('mousemove', onMove);
     imgEl.addEventListener('mouseleave', onLeave);
-})();
+}
 
 function moveLine(index) {
     if (!lineEl || !titles.length) return;
@@ -262,12 +321,6 @@ titles.forEach(title => {
         restartAutoplay();
     });
 });
-
-changeSlide(0);
-restartAutoplay();
-if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => moveLine(currentSlide));
-}
 
 /* ============= ACCORDION ============= */
 function toggleAccordion(header) {
@@ -338,6 +391,7 @@ starItems.forEach(star => {
 
 /* Inicializa história: busca no Sanity ou usa fallback */
 async function initHistory() {
+    console.log('[History] Iniciando...');
     const sanityItems = await fetchHistoryItems();
     if (sanityItems && sanityItems.length > 0) {
         historyData = sanityItems.map(item => ({
@@ -345,8 +399,10 @@ async function initHistory() {
             title: item.title,
             text: item.text
         }));
+        console.log('[History] Usando dados do Sanity:', historyData.length);
     } else {
         historyData = fallbackHistoryData;
+        console.log('[History] Usando fallback:', historyData.length);
     }
     /* Atualiza estrelas no DOM se vieram do Sanity (número pode variar) */
     if (starItems.length !== historyData.length) {
@@ -355,6 +411,7 @@ async function initHistory() {
     }
     changeHistory(0);
     window.addEventListener('resize', layoutHistoryProgress);
+    console.log('[History] Inicializado com sucesso');
 }
 
 /* Reconstrói estrelas no DOM (se quantidade veio diferente do Sanity) */
@@ -475,6 +532,7 @@ function renderHistoryStars() {
     const starRating = document.getElementById('star-rating');
     const estrelasInput = document.getElementById('aval-estrelas');
     const starBtns = starRating ? starRating.querySelectorAll('.star-btn') : [];
+    console.log('[StarRating] Elementos:', { starRating: !!starRating, estrelasInput: !!estrelasInput, starBtns: starBtns.length });
 
     starBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -602,8 +660,27 @@ async function initFaq() {
     renderFaq(faqItems);
 }
 
+/* ============= TESTE DE CONECTIVIDADE SANITY ============= */
+async function testSanityConnection() {
+    if (!sanityClient) return false;
+    try {
+        const result = await sanityClient.fetch('*[_type == "carouselItem"][0].title');
+        console.log('[Sanity] Connectivity test:', result ? 'OK' : 'No data');
+        return !!result;
+    } catch (e) {
+        console.warn('[Sanity] Connectivity test failed:', e.message);
+        return false;
+    }
+}
+
 /* ============= INICIALIZAÇÃO SANITY (Carrossel + História + FAQ) ============= */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log('[Main] DOMContentLoaded - iniciando componentes');
+    
+    // Test Sanity connectivity first
+    const sanityConnected = await testSanityConnection();
+    console.log('[Main] Sanity connected:', sanityConnected);
+    
     initCarousel();
     initHistory();
     initFaq();
