@@ -96,6 +96,7 @@
     font-size: 13px; letter-spacing: 0.3px; text-decoration: none;
     cursor: pointer; transition: background 0.15s, color 0.15s;
 }
+.user-dropdown-item[hidden] { display: none !important; }
 .user-dropdown-item:hover { background: rgba(97,198,200,0.15); color: var(--ciano); }
 
 /* ===== HAMBURGER ===== */

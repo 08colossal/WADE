@@ -195,8 +195,8 @@
             closeDropdown();
             if (onAssociados) {
                 alert('Você não tem mais acesso a essa página, logue novamente');
-                window.location.href = '../Home/index.html';
             }
+            window.location.href = '/Home/index.html';
         });
     }
 
@@ -216,8 +216,8 @@
         closeSidebarIfOpen();
         if (onAssociados) {
             alert('Você não tem mais acesso a essa página, logue novamente');
-            window.location.href = '../Home/index.html';
         }
+        window.location.href = '/Home/index.html';
     }
 
     if (els.sidebarLoginBtn) {
