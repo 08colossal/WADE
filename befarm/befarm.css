@@ -302,6 +302,11 @@ footer {
     .category-menu { gap: 15px; font-size: 0.8rem; flex-wrap: wrap; }
 }
 
+/* Header height (match Home: 50px) */
+.header {
+    height: 50px;
+}
+
 /* Mobile header transparency (match Home) */
 @media (max-width: 800px) {
     header {
