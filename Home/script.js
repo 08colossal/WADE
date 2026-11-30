@@ -561,6 +561,7 @@ function renderHistoryStars() {
 function escapeHtml(str) {
     return str.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, "'");
 }
+
 })();
 
 /* ============= FAQ (DÚVIDAS) - SANITY ============= */
