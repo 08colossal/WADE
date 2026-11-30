@@ -10,45 +10,31 @@ if (HAS_GSAP && typeof window.DrawSVGPlugin !== 'undefined') {
     gsap.registerPlugin(DrawSVGPlugin);
 }
 
-/* ============= SANITY CLIENT ============= */
+/* ============= SANITY DIRECT FETCH ============= */
 const SANITY_PROJECT_ID = 'ffzcsfow';
 const SANITY_DATASET = 'production';
+const SANITY_API_VERSION = '2024-01-01';
 
-// Sanity UMD CDN script exposes `window.sanityClient` (constructor) or `window.sanity?.createClient`
-// Both scripts have defer, so sanityClient should be available when this runs
-let sanityClient = null;
+const SANITY_API_URL = `https://${SANITY_PROJECT_ID}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}`;
 
-function initSanityClient() {
-    if (sanityClient) return sanityClient;
-    
-    // Check for UMD global (window.sanityClient) or namespace (window.sanity?.createClient)
-    const SanityConstructor = window.sanityClient || window.sanity?.createClient;
-    
-    if (SanityConstructor) {
-        sanityClient = new SanityConstructor({
-            projectId: SANITY_PROJECT_ID,
-            dataset: SANITY_DATASET,
-            useCdn: true,
-            apiVersion: '2024-01-01',
-        });
-        console.log('[Sanity] Client initialized: true');
-    } else {
-        console.warn('[Sanity] Client not available - Sanity CDN may have failed to load');
+async function sanityFetch(query) {
+    const url = `${SANITY_API_URL}?query=${encodeURIComponent(query)}`;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) {
+            throw new Error(`Sanity request failed: ${res.status}`);
+        }
+        const { result } = await res.json();
+        return result;
+    } catch (e) {
+        console.warn('Sanity fetch error:', e);
+        return null;
     }
-    
-    return sanityClient;
 }
 
-// Initialize immediately
-initSanityClient();
-
 async function fetchCarouselItems() {
-    if (!sanityClient) {
-        initSanityClient();
-    }
-    if (!sanityClient) return null;
     try {
-        const items = await sanityClient.fetch(
+        const items = await sanityFetch(
             '*[_type == "carouselItem"] | order(order asc) { title, subtitle, description, image, order }'
         );
         console.log('[Sanity] Carousel items:', items?.length || 0);
@@ -60,12 +46,8 @@ async function fetchCarouselItems() {
 }
 
 async function fetchHistoryItems() {
-    if (!sanityClient) {
-        initSanityClient();
-    }
-    if (!sanityClient) return null;
     try {
-        const items = await sanityClient.fetch(
+        const items = await sanityFetch(
             '*[_type == "historyItem"] | order(order asc) { date, title, text, image, order }'
         );
         console.log('[Sanity] History items:', items?.length || 0);
@@ -77,12 +59,8 @@ async function fetchHistoryItems() {
 }
 
 async function fetchFaqItems() {
-    if (!sanityClient) {
-        initSanityClient();
-    }
-    if (!sanityClient) return null;
     try {
-        const items = await sanityClient.fetch(
+        const items = await sanityFetch(
             '*[_type == "faqItem" && isVisible == true] | order(order asc) { question, answer, order }'
         );
         console.log('[Sanity] FAQ items:', items?.length || 0);
@@ -662,9 +640,8 @@ async function initFaq() {
 
 /* ============= TESTE DE CONECTIVIDADE SANITY ============= */
 async function testSanityConnection() {
-    if (!sanityClient) return false;
     try {
-        const result = await sanityClient.fetch('*[_type == "carouselItem"][0].title');
+        const result = await sanityFetch('*[_type == "carouselItem"][0].title');
         console.log('[Sanity] Connectivity test:', result ? 'OK' : 'No data');
         return !!result;
     } catch (e) {
