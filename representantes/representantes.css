@@ -31,7 +31,7 @@ body {
   font-family: 'Inter', sans-serif;
   color: var(--text);
   min-height: 100%;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(50px + env(safe-area-inset-top, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   overflow-x: hidden;
   background: #fff url('assets/wallpaper.png') center top / cover no-repeat fixed;
@@ -1153,6 +1153,29 @@ button:focus-visible {
     width: 44px;
     height: 44px;
   }
+}
+
+/* ============= PAGE-SPECIFIC FIXES ============= */
+/* Espaço antes do rodapé */
+main.rep-layout,
+section.hero {
+  margin-bottom: 40px;
+}
+
+/* Rodapé com fundo cinza */
+.footer {
+  background: #1f1f1f;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  margin-top: 40px;
+}
+
+/* Header com fundo cinza transparente */
+header,
+.header {
+  background: rgba(31, 31, 31, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {

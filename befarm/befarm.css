@@ -19,27 +19,7 @@ body {
     color: var(--dark-text);
     line-height: 1.6;
     background-color: var(--primary-green);
-}
-
-/* --- Header --- */
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 5% 10px 0;
-    position: absolute;
-    width: 100%;
-    z-index: 10;
-    background-color: var(--primary-green);
-}
-
-.header-logo {
-    height: 50px;
-    width: auto;
-    max-width: 150px;
-    object-fit: contain;
-    margin-left: 0;
-    display: block;
+    padding-top: 50px;
 }
 
 nav ul {

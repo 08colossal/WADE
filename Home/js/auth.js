@@ -87,12 +87,17 @@
             els.menuLogin.hidden = logged;
             console.log('[Auth] menuLogin.hidden =', logged);
         }
+        if (els.menuAssociado) {
+            els.menuAssociado.hidden = !logged;
+            console.log('[Auth] menuAssociado.hidden =', !logged);
+        }
         if (els.menuLogout) {
             els.menuLogout.hidden = !logged;
             console.log('[Auth] menuLogout.hidden =', !logged);
         }
         if (els.sidebarLoginBtn) {
             els.sidebarLoginBtn.textContent = logged ? 'Sair' : 'Entrar';
+            els.sidebarLoginBtn.onclick = logged ? handleSidebarLogout : handleSidebarLogin;
         }
         if (els.hint) els.hint.hidden = logged;
         if (els.form) els.form.hidden = logged;
@@ -184,9 +189,14 @@
     }
     if (els.menuLogout) {
         els.menuLogout.addEventListener('click', () => {
+            const onAssociados = window.location.pathname.includes('/representantes/');
             logout();
             applySessionUI(null);
             closeDropdown();
+            if (onAssociados) {
+                alert('Você não tem mais acesso a essa página, logue novamente');
+                window.location.href = '../Home/index.html';
+            }
         });
     }
 
@@ -194,15 +204,28 @@
         if (typeof closeSidebar === 'function') closeSidebar();
     }
 
+    function handleSidebarLogin() {
+        closeSidebarIfOpen();
+        openLogin();
+    }
+
+    function handleSidebarLogout() {
+        const onAssociados = window.location.pathname.includes('/representantes/');
+        logout();
+        applySessionUI(null);
+        closeSidebarIfOpen();
+        if (onAssociados) {
+            alert('Você não tem mais acesso a essa página, logue novamente');
+            window.location.href = '../Home/index.html';
+        }
+    }
+
     if (els.sidebarLoginBtn) {
         els.sidebarLoginBtn.addEventListener('click', () => {
             if (getSession()) {
-                logout();
-                applySessionUI(null);
-                closeSidebarIfOpen();
+                handleSidebarLogout();
             } else {
-                closeSidebarIfOpen();
-                openLogin();
+                handleSidebarLogin();
             }
         });
     }
